@@ -168,6 +168,13 @@ label.f>input,label.f>textarea,label.f>select{margin-top:6px;text-transform:none
 .seg button.on{background:var(--card2);color:var(--text);box-shadow:0 0 0 1px var(--line)}
 .pers{display:grid;grid-template-columns:52px 1fr 110px;gap:10px;align-items:center;margin-bottom:8px}
 .pers .r{font-weight:800;color:var(--text2)}
+.pers.akt .r{color:var(--blau,#4a9eff)} .pers.akt input[id^=pN]{box-shadow:0 0 0 2px var(--blau,#4a9eff)}
+.namen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;max-height:190px;overflow-y:auto;padding:2px}
+.namen button{padding:10px 14px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);font-weight:650;font-size:15px;min-height:44px;color:var(--text)}
+.namen button .tg{margin:0 6px 0 0;width:9px;height:9px}
+.namen button.gew{background:var(--card2);box-shadow:0 0 0 2px var(--blau,#4a9eff)}
+.namen button.belegt{opacity:.45}
+.namen-hinweis{font-size:13px;color:var(--text2);margin:2px 0 6px}
 .check{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);margin-top:8px;font-weight:600;text-align:left;width:100%}
 .check i{width:26px;height:26px;border-radius:8px;border:2px solid var(--text3);display:grid;place-items:center;flex:none;font-style:normal;font-weight:800}
 .check.on i{background:var(--gruen);border-color:var(--gruen);color:#06130c}
@@ -677,14 +684,17 @@ function truppDialog(t, sich) {
 }
 function truppFormRender() {
   const neu = form._neu, t = form;
-  const namen = personal().map(p => `<option value="${esc(p.name)}">`).join('');
+  if (form._slot == null) form._slot = Math.max(0, form.leute.findIndex(p => !p.name));
+  const imForm = form.leute.map(p => p.name.toLowerCase()), anderswo = E.trupps.filter(x => x.id !== form.id).flatMap(x => x.leute.map(p => p.name.toLowerCase()));
+  const liste = personal(), namen = liste.map(p => { const k = p.name.toLowerCase(), tg = taugl(p.name);
+    return `<button class="${imForm.includes(k) ? 'gew' : ''} ${anderswo.includes(k) ? 'belegt' : ''}" data-a="fName" data-v="${esc(p.name)}"><i class="tg ${tg ? tg.lvl : ''}"></i>${esc(p.name)}</button>`; }).join('');
   dlg(`<h3>${neu ? truppName(t) + ' anmelden' : truppName(t) + ' bearbeiten'}</h3><p class="sub">Namen, Anfangsdrücke und Auftrag. TM2 kann leer bleiben.</p>
     <div class="seg">${FUNKTIONEN.map(f => `<button class="${form.funktion === f ? 'on' : ''}" data-a="fFunktion" data-v="${f}">${f.replace('trupp', '-T.').replace('Sonstiger -T.', 'Sonstiger')}</button>`).join('')}</div>
     <div class="reihe"><label class="f">Funkrufname<input id="tFunk" value="${esc(form.funkruf)}" placeholder="z. B. Florian Rohrbach 1/44-1"></label>
       <label class="f">Auftrag / Einsatzziel<input id="tAuf" value="${esc(form.auftrag)}" placeholder="z. B. Menschenrettung 1. OG"></label></div>
     <div class="pers" style="margin:4px 0 6px"><span></span><label class="f">Name</label><label class="f">Anfangsdruck</label></div>
-    ${form.leute.map((p, i) => `<div class="pers"><span class="r">${p.rolle}</span><input list="namenliste" id="pN${i}" value="${esc(p.name)}" placeholder="${i === 2 ? 'optional' : 'Name'}" autocomplete="off"><input id="pD${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(p.d.start || '')}" placeholder="bar"></div>`).join('')}
-    <datalist id="namenliste">${namen}</datalist>
+    ${form.leute.map((p, i) => `<div class="pers ${i === form._slot ? 'akt' : ''}" data-a="fSlot" data-i="${i}"><span class="r">${p.rolle}</span><input id="pN${i}" value="${esc(p.name)}" placeholder="${i === 2 ? 'optional' : 'Name'}" autocomplete="off"><input id="pD${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(p.d.start || '')}" placeholder="bar"></div>`).join('')}
+    ${liste.length ? `<div class="namen-hinweis">Name antippen – er kommt in die markierte Zeile (<b id="nRolle">${form.leute[form._slot].rolle}</b>). Blasse Namen sind schon in einem anderen Trupp.</div><div class="namen">${namen}</div>` : '<div class="namen-hinweis">Tipp: Unter Einstellungen die Personalliste eintragen, dann lassen sich die Namen hier antippen.</div>'}
     <button class="check ${form.kurzpruefung ? 'on' : ''}" data-a="fKurz"><i>${form.kurzpruefung ? '✓' : ''}</i><div>Einsatzkurzprüfung durchgeführt<small>Hochdruck-, Dichtprüfung und Warnsignal geprüft</small></div></button>
     <button class="check ${form.sicherheit ? 'on' : ''}" data-a="fSich"><i>${form.sicherheit ? '✓' : ''}</i><div>Ist Sicherheitstrupp<small>Steht in der Fußleiste bereit, bis er eingesetzt wird</small></div></button>
     ${neu ? '' : `<div class="reihe eins" style="margin-top:12px"><label class="f">Einsatzweg / Einsatzverlauf<textarea id="tWeg" rows="2">${esc(form.einsatzweg)}</textarea></label>
@@ -798,6 +808,10 @@ const ACT = {
   neu: d => truppDialog(null, d.sich === '1'),
   bearbeiten: d => truppDialog(truppById(d.id)),
   fFunktion: (d, b) => { formLesen(); form.funktion = d.v; if (d.v === 'Sicherheitstrupp') form.sicherheit = true; truppFormRender(); },
+  fName: d => { formLesen(); const i = form._slot, k = d.v.toLowerCase(), alt = form.leute.findIndex(p => p.name.toLowerCase() === k);
+    if (alt >= 0) { form.leute[alt].name = ''; if (alt !== i) { form._slot = alt; truppFormRender(); return; } form._slot = alt; truppFormRender(); return; }
+    form.leute[i].name = d.v; const frei = form.leute.findIndex(p => !p.name); if (frei >= 0) form._slot = frei; truppFormRender(); },
+  fSlot: d => { form._slot = +d.i; document.querySelectorAll('#dlg .pers[data-i]').forEach(r => r.classList.toggle('akt', +r.dataset.i === form._slot)); const h = $('#nRolle'); if (h) h.textContent = form.leute[form._slot].rolle; },
   fKurz: () => { formLesen(); form.kurzpruefung = !form.kurzpruefung; truppFormRender(); },
   fSich: () => { formLesen(); form.sicherheit = !form.sicherheit; truppFormRender(); },
   truppSpeichern: () => {
@@ -809,7 +823,7 @@ const ACT = {
     const hoch = L.find(p => p.d.start > SET.nenn + 30); if (hoch) return f.textContent = `Anfangsdruck ${hoch.d.start} bar ist zu hoch. Bitte prüfen.`;
     const alt = truppById(form.id);
     merken();
-    delete form._neu;
+    delete form._neu; delete form._slot;
     if (alt) Object.assign(alt, form); else { E.trupps.push(form); log(`angemeldet: ${L.map(p => p.name).join(', ')}${form.sicherheit ? ' (Sicherheitstrupp)' : ''}`, form.id); }
     speichern(); dlgZu(); if (!alt) toast(truppName(form) + ' angemeldet', true);
   },
