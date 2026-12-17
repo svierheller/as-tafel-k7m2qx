@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AS-Tafel">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>AS-Tafel</title>
+<style>
+:root{
+  --bg:#0f1115; --bg2:#151821; --card:#1b1f2a; --card2:#232838; --line:#2c3243;
+  --text:#eef1f6; --text2:#9aa3b5; --text3:#6b7488;
+  --rot:#ef4b3f; --rot-bg:rgba(239,75,63,.15);
+  --gelb:#f3c13a; --gelb-bg:rgba(243,193,58,.14);
+  --blau:#4ea1ff; --blau-bg:rgba(78,161,255,.14);
+  --gruen:#3fcf8e; --gruen-bg:rgba(63,207,142,.14);
+  --lila:#b48cff; --lila-bg:rgba(180,140,255,.15);
+  --orange:#ff9a3c; --orange-bg:rgba(255,154,60,.16);
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{height:100vh;height:100dvh;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+input,textarea,select{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus{outline:none;border-color:var(--blau);box-shadow:0 0 0 3px rgba(78,161,255,.2)}
+label.f{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);font-weight:600}
+label.f>input,label.f>textarea,label.f>select{margin-top:6px;text-transform:none;letter-spacing:0;font-size:16px;font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:13px;font-weight:650;background:var(--card2);border:1px solid var(--line);text-align:center}
+.btn:active{transform:scale(.97);filter:brightness(1.2)}
+.btn.primary{background:var(--text);color:#111;border-color:transparent}
+.btn.blau{background:var(--blau);color:#fff;border-color:transparent}
+.btn.gefahr{background:var(--rot-bg);color:var(--rot);border-color:transparent}
+.btn.klein{min-height:38px;padding:6px 12px;font-size:13.5px;border-radius:10px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+
+/* Kopfzeile */
+.top{flex:none;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;flex:none}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ef4b3f,#b3261e);display:grid;place-items:center;box-shadow:0 4px 14px rgba(239,75,63,.35);flex:none}
+.logo b{display:block;font-size:15.5px}
+.logo small{color:var(--text2);font-size:12px}
+.einsatz{display:flex;gap:18px;padding:4px 0 4px 16px;border-left:1px solid var(--line);min-width:0;text-align:left}
+.einsatz div{min-width:0}
+.einsatz small{display:block;color:var(--text3);font-size:10.5px;text-transform:uppercase;letter-spacing:.8px}
+.einsatz span{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{margin-left:auto;display:flex;background:var(--card);border-radius:12px;padding:4px;gap:2px;flex:none}
+.tabs button{padding:9px 13px;border-radius:9px;color:var(--text2);font-weight:600;font-size:14px}
+.tabs button.on{background:var(--card2);color:var(--text)}
+.clock{font-size:24px;font-weight:700;min-width:104px;text-align:right;flex:none}
+.mayday-btn{background:var(--rot);color:#fff;letter-spacing:1px;border:0}
+.menu{width:44px;padding:0}
+
+/* Banner */
+.banners{flex:none;display:grid;gap:8px;margin:10px 18px 0}
+.banner{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 14px;font-size:14px;border-radius:14px;background:var(--orange-bg);border:1px solid rgba(255,154,60,.45);color:#ffd2a6}
+.banner b{color:#fff}
+.banner.rot{background:var(--rot-bg);border-color:rgba(239,75,63,.6);color:#ffc4bf;animation:puls 1s ease-in-out infinite}
+.banner.info{background:var(--card);border-color:var(--line);color:var(--text2);animation:none}
+.banner.orange{animation:glow 1.6s ease-in-out infinite}
+.banner .btn{margin-left:auto;flex:none;min-height:42px;background:var(--orange);color:#1b1203;border:0}
+.banner.rot .btn{background:var(--rot);color:#fff}
+.banner.info .btn{background:var(--card2);color:var(--text)}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,154,60,.12)}}
+@keyframes puls{50%{box-shadow:0 0 0 5px rgba(239,75,63,.22)}}
+
+/* Raster */
+.main{flex:1;min-height:0;display:flex;flex-direction:column}
+.grid{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);gap:16px;padding:12px 18px;overflow-x:auto;scroll-snap-type:x mandatory}
+.grid>*{scroll-snap-align:start}
+.grid::-webkit-scrollbar{display:none}
+.leer{grid-column:1/-1;display:grid;place-items:center;text-align:center;color:var(--text2);border:1.5px dashed var(--line);border-radius:var(--r)}
+.leer b{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
+
+/* Truppkarte */
+.trupp{background:var(--card);border-radius:var(--r);border:1px solid var(--line);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;position:relative;min-height:0}
+.trupp::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.rot{--c:var(--rot);--cb:var(--rot-bg)} .gelb{--c:var(--gelb);--cb:var(--gelb-bg)} .blau{--c:var(--blau);--cb:var(--blau-bg)}
+.gruen{--c:var(--gruen);--cb:var(--gruen-bg)} .lila{--c:var(--lila);--cb:var(--lila-bg)} .orange{--c:var(--orange);--cb:var(--orange-bg)}
+.trupp.a-orange{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,154,60,.18)}
+.trupp.a-rot{border-color:var(--rot);box-shadow:0 0 0 3px rgba(239,75,63,.28);animation:puls 1s infinite}
+.trupp.aus{opacity:.62}
+.th{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 8px;text-align:left;width:100%}
+.nr{width:34px;height:34px;border-radius:10px;background:var(--cb);color:var(--c);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.th h3{margin:0;font-size:17px}
+.th small{color:var(--text2);font-size:12.5px}
+.pill{margin-left:auto;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;flex:none}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-einsatz{background:var(--gruen-bg);color:var(--gruen)} .p-einsatz i{animation:blink 1.2s infinite}
+.p-ziel{background:var(--blau-bg);color:var(--blau)}
+.p-rueck{background:var(--orange-bg);color:var(--orange)}
+.p-bereit,.p-draussen{background:rgba(255,255,255,.06);color:var(--text2)}
+@keyframes blink{50%{opacity:.25}}
+.auftrag{margin:0 14px;padding:8px 12px;border-radius:10px;background:var(--bg2);color:var(--text2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auftrag b{color:var(--text)}
+.zeit{display:flex;align-items:center;gap:14px;padding:12px 14px 4px}
+.ring{position:relative;width:116px;height:116px;flex:none}
+.ring svg{transform:rotate(-90deg);width:116px;height:116px}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .mid b{font-size:27px;font-weight:750;line-height:1}
+.ring .mid small{display:block;color:var(--text3);font-size:9.5px;margin:4px auto 0;text-transform:uppercase;letter-spacing:.6px;max-width:84px}
+.zinfo{flex:1;display:grid;gap:7px;min-width:0}
+.zrow{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--text2);gap:6px}
+.zrow b{color:var(--text);font-size:15px;white-space:nowrap}
+.zrow.warn b{color:var(--orange)} .zrow.ok b{color:var(--gruen)} .zrow.krit b{color:var(--rot)} .zrow.plan b{color:var(--text3);font-weight:500}
+.leute{margin:8px 14px 0;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.leute table{width:100%;border-collapse:collapse;font-size:13.5px}
+.leute th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-weight:600;text-align:right;padding:6px 8px;background:var(--bg2)}
+.leute th:first-child,.leute td:first-child{text-align:left}
+.leute td{padding:8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.leute td:first-child{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rolle{display:inline-block;width:44px;white-space:nowrap;font-size:11px;font-weight:700;color:var(--c)}
+.tg{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:4px;vertical-align:middle;background:var(--gruen)}
+.tg.warn{background:var(--orange)} .tg.bad{background:var(--rot)} .tg.unbek{background:var(--text3)}
+.leute td.min{color:var(--orange);font-weight:700}
+.leute td.low{color:var(--rot);font-weight:700}
+.leute td.x{color:var(--text3)}
+.verlauf{display:flex;gap:4px;padding:12px 14px 2px}
+.step{flex:1;text-align:center;font-size:10.5px;color:var(--text3)}
+.step .bar{height:5px;border-radius:3px;background:var(--line);margin-bottom:5px}
+.step.done .bar{background:var(--c)} .step.done{color:var(--text2)}
+.step span{display:block;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;font-size:11.5px;margin-top:1px}
+.step.plan span{color:var(--text3);font-weight:500}
+.aktionen{position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 14px);margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px}
+.aktionen .btn{min-height:52px;padding:8px;font-size:15px}
+.aktionen .btn.c{background:var(--cb);border-color:transparent;color:var(--c)}
+.aktionen .full{grid-column:1/-1}
+.start{margin:12px 14px 0;padding:14px;border-radius:14px;border:1.5px dashed var(--line);text-align:center;color:var(--text2);font-size:13px}
+.start .big{font-size:40px;font-weight:750;color:var(--text);margin:2px 0}
+.hinweis{margin:8px 14px 0;padding:8px 12px;border-radius:10px;font-size:12.5px;background:var(--rot-bg);color:#ffb3ac}
+.hinweis.o{background:var(--orange-bg);color:#ffd2a6}
+
+/* Fußleiste */
+.fuss{flex:none;display:flex;align-items:stretch;gap:12px;padding:0 18px calc(12px + env(safe-area-inset-bottom))}
+.fuss>*{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:12px;min-height:58px}
+.st{text-align:left}
+.st .ico{width:36px;height:36px;border-radius:10px;background:var(--gruen-bg);display:grid;place-items:center;flex:none}
+.st.fehlt .ico{background:var(--orange-bg)}
+.st b{display:block;font-size:14px} .st small{color:var(--text2);font-size:12px}
+.letzt{flex:1;min-width:0;font-size:13.5px;color:var(--text2);white-space:nowrap;overflow:hidden}
+.letzt b{color:var(--text)}
+.letzt time{color:var(--text3);font-variant-numeric:tabular-nums;margin:0 6px 0 14px}
+.letzt time:first-child{margin-left:0}
+.add{border-style:dashed!important;background:none!important;font-weight:650;color:var(--text2);padding:0 22px!important}
+
+/* Dialoge */
+.dlg{position:fixed;inset:0;background:rgba(5,7,10,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;z-index:20;padding:20px}
+.dlg.on{display:grid}
+.sheet{width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sheet.breit{width:min(760px,100%)}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet p.sub{margin:0 0 16px;color:var(--text2);font-size:13.5px}
+.reihe{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-bottom:12px}
+.reihe.drei{grid-template-columns:2fr 1fr}
+.reihe.eins{grid-template-columns:1fr}
+.knopf-reihe{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.knopf-reihe .links{margin-right:auto}
+.seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{flex:1;padding:10px 8px;border-radius:9px;color:var(--text2);font-weight:650;font-size:14px;min-height:42px}
+.seg button.on{background:var(--card2);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.pers{display:grid;grid-template-columns:52px 1fr 110px;gap:10px;align-items:center;margin-bottom:8px}
+.pers .r{font-weight:800;color:var(--text2)}
+.check{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);margin-top:8px;font-weight:600;text-align:left;width:100%}
+.check i{width:26px;height:26px;border-radius:8px;border:2px solid var(--text3);display:grid;place-items:center;flex:none;font-style:normal;font-weight:800}
+.check.on i{background:var(--gruen);border-color:var(--gruen);color:#06130c}
+.check small{display:block;font-weight:400;color:var(--text2);font-size:12.5px}
+.fehler{color:var(--rot);font-size:13.5px;margin-top:10px;min-height:18px}
+.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.pr button{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;text-align:left;min-height:74px}
+.pr button.act{border-color:var(--blau);box-shadow:0 0 0 3px rgba(78,161,255,.22)}
+.pr button b{display:block;font-size:28px;color:var(--text);letter-spacing:0;text-transform:none;margin-top:2px}
+.pr button.wenig b{color:var(--rot)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{min-height:60px;border-radius:14px;background:var(--card2);font-size:24px;font-weight:600}
+.pad button:active{background:var(--line)}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:#111;border-radius:14px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px;font-weight:600;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.toast button{background:#111;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+
+/* Mayday */
+.mayday{position:fixed;inset:0;z-index:40;display:none;background:radial-gradient(circle at 50% 30%,#7a0f0a,#2a0504 70%);padding:calc(24px + env(safe-area-inset-top)) 32px 24px;flex-direction:column;gap:18px;overflow:auto}
+.mayday.on{display:flex}
+.mayday h1{margin:0;font-size:56px;letter-spacing:8px;text-align:center;animation:blink 1s infinite}
+.mayday .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mayday .chips button{padding:14px 20px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700;font-size:16px;border:2px solid transparent}
+.mayday .chips button.on{background:#fff;color:#7a0f0a}
+.mayday .info{background:rgba(0,0,0,.35);border-radius:18px;padding:18px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mayday .info small{display:block;color:#ffb3ac;text-transform:uppercase;font-size:11px;letter-spacing:.8px}
+.mayday .info b{font-size:22px}
+.mayday .info .w{grid-column:1/-1}
+.mayday .row{display:flex;gap:12px;justify-content:center;margin-top:auto}
+.mayday .row .btn{min-height:64px;font-size:18px;padding:0 28px}
+
+/* Startseite */
+.startseite{flex:1;overflow:auto;padding:28px 32px calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-content:start}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.karte h2{margin:0 0 4px;font-size:22px}
+.karte p.sub{margin:0 0 18px;color:var(--text2)}
+.archiv{display:grid;gap:8px}
+.archiv .e{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.archiv .e div{flex:1;min-width:0}
+.archiv .e b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.archiv .e small{color:var(--text2)}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--card2);color:var(--text2)}
+.tag.u{background:var(--blau-bg);color:var(--blau)}
+
+/* Protokoll */
+.prot{flex:1;overflow:auto;padding:16px 18px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 360px;gap:16px;align-content:start}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tab h4{margin:0;padding:14px 16px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--text3)}
+.tab table{width:100%;border-collapse:collapse;font-size:14px}
+.tab th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);padding:8px 16px;background:var(--bg2)}
+.tab td{padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+.tab td.t{font-variant-numeric:tabular-nums;color:var(--text2);width:60px;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--text3));margin-right:8px}
+
+/* PDF-Ansicht */
+.pdfansicht{position:fixed;inset:0;z-index:25;background:#2a2e38;display:none;flex-direction:column}
+.pdfansicht.on{display:flex}
+.pdfkopf{flex:none;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.pdfkopf p{margin:0;color:var(--text2);font-size:13px;flex:1}
+.pdfseiten{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.seite{width:1120px;max-width:100%;aspect-ratio:297/210;background:#fff;color:#111;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.45);font:10px/1.28 -apple-system,Helvetica,Arial,sans-serif;flex:none;overflow:hidden;-webkit-user-select:text;user-select:text}
+.seite .kopf{display:flex;align-items:center;border-bottom:3px solid #c8102e;padding-bottom:6px;margin-bottom:7px}
+.seite .kopf b{font-size:17px}
+.seite .kopf .s{margin-left:12px;color:#666}
+.seite .kopf .t{margin-left:auto;background:#c8102e;color:#fff;font-weight:700;padding:5px 14px;letter-spacing:.5px}
+.seite table{width:100%;border-collapse:collapse;table-layout:fixed}
+.seite td,.seite th{border:1px solid #8a8a8a;padding:3px 5px;vertical-align:top;overflow:hidden}
+.seite .meta td{height:30px}
+.seite small{display:block;font-size:7.5px;color:#666;font-weight:400}
+.seite .lbl{font-weight:700;background:#f1f1f1;width:118px;font-size:9.5px}
+.seite .c0{background:#fde3e3}.seite .c1{background:#fdf6cf}.seite .c2{background:#dfeefe}.seite .c3{background:#ddf5e8}.seite .c4{background:#ece3fd}.seite .c5{background:#ffe9d6}
+.seite th.kt{font-size:11px;text-align:center}
+.seite .v{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.seite .hoch{height:40px}
+.seite .fuss2{margin-top:7px}
+.seite h5{margin:10px 0 4px;font-size:11px}
+.seite .proto td{padding:2px 5px}
+#druck{display:none}
+
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  html,body{background:#fff;height:auto;overflow:visible}
+  body>*:not(#druck){display:none!important}
+  #druck{display:block}
+  #druck .seite{width:100%;max-width:none;aspect-ratio:auto;height:192mm;box-shadow:none;padding:0;page-break-after:always;break-after:page;font-size:9.5pt}
+  #druck .seite .haupt tr{height:8.6mm}
+  #druck .seite .haupt td.hoch{height:17mm}
+  #druck .seite .meta td{height:11mm}
+  #druck .seite:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:1000px){.grid{grid-auto-columns:calc((100% - 16px)/2)}.einsatz .ort{display:none}.startseite,.prot{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="dlg" id="dlg"></div>
+<div class="mayday" id="mayday"></div>
+<div class="pdfansicht" id="pdf"></div>
+<div id="druck"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Grundlagen ================= */
+const $ = s => document.querySelector(s);
+const TEMPO = +new URLSearchParams(location.search).get('tempo') || 1; // nur zum Testen
+const T0 = Date.now();
+const now = () => T0 + (Date.now() - T0) * TEMPO;
+const pad = n => String(n).padStart(2, '0');
+const hm = ts => { if (!ts) return ''; const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const datum = ts => { const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
+const mmss = s => { s = Math.max(0, Math.floor(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const FARBEN = ['rot', 'gelb', 'blau', 'gruen', 'lila', 'orange'];
+const FUNKTIONEN = ['Angriffstrupp', 'Wassertrupp', 'Schlauchtrupp', 'Sicherheitstrupp', 'Sonstiger Trupp'];
+const SLOT = { start: 'Anfangsdruck', k1: '1. Kontrolle', k2: '2. Kontrolle', ende: 'Enddruck' };
+
+const KEY = { set: 'ast.einstellungen', akt: 'ast.einsatz', arc: 'ast.archiv' };
+const laden = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+let SET = Object.assign({ wehr: 'FF Rohrbach', nenn: 300, dauer: 30, ton: true, personal: '', ueberwacher: '', funktion: '' }, laden(KEY.set, {}));
+let E = laden(KEY.akt, null);
+let ARC = laden(KEY.arc, []);
+let ansicht = 'tafel';
+function speichern() {
+  try {
+    localStorage.setItem(KEY.set, JSON.stringify(SET));
+    localStorage.setItem(KEY.akt, JSON.stringify(E));
+    localStorage.setItem(KEY.arc, JSON.stringify(ARC));
+  } catch (e) { alert('Speichern fehlgeschlagen: ' + e.message); }
+}
+function log(text, tid) { E.log.unshift({ ts: now(), text, tid: tid || null }); }
+
+/* ================= Personal / Tauglichkeit ================= */
+function parseDatum(s) { const m = String(s || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/); if (!m) return null; let y = +m[3]; if (y < 100) y += 2000; return new Date(y, m[2] - 1, m[1], 23, 59).getTime(); }
+function personal() {
+  return SET.personal.split('\n').map(z => z.split(/[;\t]/).map(x => x.trim())).filter(z => z[0])
+    .map(z => ({ name: z[0], g26: parseDatum(z[1]), bel: parseDatum(z[2]), unt: parseDatum(z[3]) }));
+}
+function taugl(name) {
+  if (!name || !SET.personal.trim()) return null;
+  const p = personal().find(x => x.name.toLowerCase() === name.trim().toLowerCase());
+  if (!p) return { lvl: 'unbek', txt: 'Nicht in der Personalliste' };
+  const n = Date.now(), bald = 30 * 864e5, probleme = [], warn = [];
+  [['G 26.3', p.g26], ['Belastungsübung', p.bel], ['Unterweisung', p.unt]].forEach(([l, d]) => {
+    if (!d) probleme.push(l + ' fehlt'); else if (d < n) probleme.push(l + ' abgelaufen'); else if (d - n < bald) warn.push(l + ' läuft am ' + datum(d) + ' ab');
+  });
+  if (probleme.length) return { lvl: 'bad', txt: probleme.join(', ') };
+  if (warn.length) return { lvl: 'warn', txt: warn.join(', ') };
+  return { lvl: 'ok', txt: 'Alles gültig' };
+}
+
+/* ================= Trupp-Berechnungen ================= */
+const truppById = id => E.trupps.find(t => t.id === id);
+const leute = t => t.leute.filter(p => p.name);
+function minDruck(t, slot) { const v = leute(t).map(p => +p.d[slot]).filter(x => x > 0); return v.length ? Math.min(...v) : null; }
+function dauerSek(t) { if (t.dauer) return t.dauer; const m = minDruck(t, 'start'); return SET.dauer * 60 * Math.min(1, (m || SET.nenn) / SET.nenn); }
+function zeiten(t) {
+  const a = t.t.anschluss; if (!a) return null;
+  const D = dauerSek(t) * 1000;
+  // FwDV 7: für den Rückweg die doppelte Luftmenge wie für den Hinweg einplanen
+  const rueck = t.t.ziel ? Math.max(t.t.ziel, a + D - 2 * (t.t.ziel - a)) : a + D / 3;
+  return { a, D, k1: a + D / 3, k2: a + 2 * D / 3, end: a + D, rueck };
+}
+function status(t) { if (t.t.ende) return 'draussen'; if (t.t.rueckzug) return 'rueck'; if (t.t.ziel) return 'ziel'; if (t.t.anschluss) return 'einsatz'; return 'bereit'; }
+const STATUS = { bereit: 'Ausgerüstet', einsatz: 'Im Einsatz', ziel: 'Ziel erreicht', rueck: 'Rückzug', draussen: 'Draußen' };
+function alarme(t) {
+  const z = zeiten(t), n = now(), st = status(t), r = [];
+  if (!z || st === 'draussen') return r;
+  if (n >= z.end) r.push({ k: 'zeit', lvl: 'rot', txt: 'Erwartete Einsatzzeit abgelaufen. Trupp sofort zurückholen.', akt: 'draussen', knopf: 'Trupp ist draußen' });
+  else if (st === 'ziel' && n >= z.rueck) r.push({ k: 'rueck', lvl: 'rot', txt: 'Rückzug spätestens jetzt (' + hm(z.rueck) + '). Rückzug anordnen.', akt: 'rueckzug', knopf: 'Rückzug angetreten' });
+  if (n >= z.k2 && !t.t.k2) r.push({ k: 'k2', lvl: 'orange', txt: '2/3 der Einsatzzeit erreicht. Über Funk auf die Behälterdrücke hinweisen.', akt: 'druck', knopf: 'Druck erfassen' });
+  else if (n >= z.k1 && !t.t.k1) r.push({ k: 'k1', lvl: 'orange', txt: '1/3 der Einsatzzeit erreicht. Über Funk auf die Behälterdrücke hinweisen.' + (t.t.ziel ? '' : ' Ziel noch nicht gemeldet: Rückzug prüfen.'), akt: 'druck', knopf: 'Druck erfassen' });
+  return r;
+}
+const sichTrupps = () => E.trupps.filter(t => t.sicherheit && !t.t.anschluss);
+const tafelTrupps = () => E.trupps.filter(t => !t.sicherheit || t.t.anschluss)
+  .sort((a, b) => (status(a) === 'draussen') - (status(b) === 'draussen') || a.nr - b.nr);
+function truppName(t) { return t.nr + '. Trupp'; }
+function funktionText(t) { return t.funktion + (t.sicherheit && t.funktion !== 'Sicherheitstrupp' ? ' (Sicherheitstrupp)' : ''); }
+
+/* ================= Ton & Display ================= */
+let audio;
+function tonFreischalten() { try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {} }
+function piep(mal = 3, hoch = false) {
+  if (!SET.ton || !audio) return;
+  for (let i = 0; i < mal; i++) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .28;
+    o.frequency.value = hoch ? 1320 : 960; o.type = 'square';
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .22);
+  }
+}
+let wakeLock = null;
+async function wachHalten() {
+  try { if (E && 'wakeLock' in navigator && (!wakeLock || wakeLock.released)) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wachHalten(); render(); } });
+
+/* ================= Rückgängig ================= */
+let undoStand = null, toastTimer;
+function merken() { undoStand = JSON.stringify(E); }
+function toast(text, mitUndo) {
+  clearTimeout(toastTimer);
+  $('#toast').innerHTML = `<div class="toast"><span>${esc(text)}</span>${mitUndo ? '<button data-a="undo">Rückgängig</button>' : ''}</div>`;
+  toastTimer = setTimeout(() => $('#toast').innerHTML = '', 6000);
+}
+
+/* ================= Rendern ================= */
+const ICON_FLAMME = '<svg width="20" height="22" viewBox="0 0 24 26" fill="#fff"><path d="M12 1c1.3 5 7.5 7.4 7.5 14.5a7.5 7.5 0 0 1-15 0c0-3.8 2.4-6.2 3.7-7.4 0 2.4 1.2 3.8 2.5 3.8 0-3.8-1.2-7.4 1.3-10.9z"/></svg>';
+const ICON_SCHILD = c => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>${c === '#3fcf8e' ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '<path d="M12 8v5m0 3h.01"/>'}</svg>`;
+
+function render() {
+  const app = $('#app');
+  if (!E) { app.innerHTML = startseite(); return; }
+  app.innerHTML = kopf() + `<div class="main">${ansicht === 'tafel' ? tafel() : protokoll()}</div>`;
+  alarmSignatur = signatur();
+  tick();
+}
+
+function kopf() {
+  return `<header class="top">
+    <div class="logo"><div class="mark">${ICON_FLAMME}</div><div><b>Atemschutzüberwachung</b><small>${esc(SET.wehr)} · ${E.art}</small></div></div>
+    <button class="einsatz" data-a="einsatzBearbeiten">
+      <div><small>${E.art}</small><span>${esc(E.stichwort || '–')}</span></div>
+      <div class="ort"><small>Ort</small><span>${esc(E.ort || '–')}</span></div>
+    </button>
+    <nav class="tabs">
+      <button class="${ansicht === 'tafel' ? 'on' : ''}" data-a="ansicht" data-v="tafel">Überwachung</button>
+      <button class="${ansicht === 'prot' ? 'on' : ''}" data-a="ansicht" data-v="prot">Protokoll</button>
+      <button data-a="pdf">PDF</button>
+    </nav>
+    <div class="clock num" id="uhr"></div>
+    <button class="btn mayday-btn" data-a="mayday">MAYDAY</button>
+    <button class="btn menu" data-a="menue" aria-label="Menü">•••</button>
+  </header>`;
+}
+
+function tafel() {
+  const tt = tafelTrupps();
+  const karten = tt.length ? tt.map(karte).join('') :
+    `<div class="leer"><div><b>Noch kein Trupp angemeldet</b>Tippe unten auf „+ Trupp anmelden“.</div></div>`;
+  return `<div class="banners" id="banners"></div><div class="grid">${karten}</div>${fuss()}`;
+}
+
+function fuss() {
+  const s = sichTrupps(), aktiv = E.trupps.some(t => t.t.anschluss && !t.t.ende && !t.sicherheit);
+  const st = s.length
+    ? `<button class="st" data-a="bearbeiten" data-id="${s[0].id}"><div class="ico">${ICON_SCHILD('#3fcf8e')}</div><div><b>Sicherheitstrupp bereit</b><small>${esc(leute(s[0]).map(p => p.name).join(', '))} · ${leute(s[0]).map(p => p.d.start || '?').join('/')} bar</small></div></button>`
+    : `<button class="st fehlt" data-a="neu" data-sich="1"><div class="ico">${ICON_SCHILD('#ff9a3c')}</div><div><b>Kein Sicherheitstrupp</b><small>${aktiv ? 'Nach FwDV 7 bereitstellen' : 'Tippen zum Anmelden'}</small></div></button>`;
+  const ev = [...E.log].sort((a, b) => b.ts - a.ts).slice(0, 4).map(l => { const t = l.tid && truppById(l.tid); return `<time>${hm(l.ts)}</time>${t ? '<b>' + truppName(t) + '</b> ' : ''}${esc(l.text)}`; }).join(' ');
+  return `<div class="fuss">${st}<button class="letzt" data-a="ansicht" data-v="prot">${ev || 'Noch keine Ereignisse'}</button><button class="btn add" data-a="neu">+ Trupp anmelden</button></div>`;
+}
+
+function karte(t) {
+  const st = status(t), z = zeiten(t), n = now();
+  const L = leute(t);
+  const minS = minDruck(t, 'start');
+  const zellen = slot => L.map(p => p.d[slot]);
+  const zeile = (p) => {
+    const tg = taugl(p.name);
+    const werte = ['start', 'k1', 'k2', 'ende'].map(s => {
+      const v = p.d[s]; if (!v) return '<td class="x">–</td>';
+      const alle = zellen(s).filter(Boolean).map(Number);
+      const cls = (s === 'start' && v < SET.nenn * .9) ? 'low' : (alle.length > 1 && Math.min(...alle) !== Math.max(...alle) && +v === Math.min(...alle) ? 'min' : '');
+      return `<td class="${cls}">${v}</td>`;
+    }).join('');
+    return `<tr><td><span class="rolle">${p.rolle}${tg ? `<span class="tg ${tg.lvl === 'ok' ? '' : tg.lvl}" title="${esc(tg.txt)}"></span>` : ''}</span>${esc(p.name)}</td>${werte}</tr>`;
+  };
+  const tabelle = `<div class="leute"><table><tr><th>Name</th><th>Start</th><th>1. K</th><th>2. K</th><th>Ende</th></tr>${L.map(zeile).join('')}</table></div>`;
+  const hinweise = [];
+  if (minS && minS < SET.nenn * .9) hinweise.push(`<div class="hinweis">Druck unter 90 % (${Math.round(SET.nenn * .9)} bar): Gerät nicht einsatzbereit.</div>`);
+  const tgBad = L.map(p => taugl(p.name)).filter(x => x && x.lvl === 'bad');
+  if (tgBad.length) hinweise.push(`<div class="hinweis">Tauglichkeit: ${esc(tgBad.map(x => x.txt).join('; '))}</div>`);
+  if (st === 'bereit' && !t.kurzpruefung) hinweise.push(`<div class="hinweis o">Einsatzkurzprüfung noch nicht bestätigt.</div>`);
+
+  let mitte;
+  if (!z) {
+    mitte = `<div class="start">Erwartete Einsatzzeit<div class="big num">${mmss(dauerSek(t))}</div>${minS ? 'Kleinster Anfangsdruck ' + minS + ' bar' : 'Anfangsdrücke fehlen noch'}${t.kurzpruefung ? ' · Einsatzkurzprüfung ✓' : ''}</div>`;
+  } else {
+    const kz = (k, lbl) => t.t[k] ? `<div class="zrow ok"><span>${lbl}</span><b class="num">${hm(t.t[k])} ✓</b></div>`
+      : n >= z[k] && st !== 'draussen' ? `<div class="zrow warn"><span>${lbl}</span><b>fällig</b></div>`
+      : `<div class="zrow plan"><span>${lbl}</span><b class="num">${hm(z[k])}</b></div>`;
+    const rueckRow = st === 'draussen' ? `<div class="zrow"><span>Draußen</span><b class="num">${hm(t.t.ende)}</b></div>`
+      : t.t.rueckzug ? `<div class="zrow ok"><span>Rückzug</span><b class="num">${hm(t.t.rueckzug)} ✓</b></div>`
+      : t.t.ziel ? `<div class="zrow ${n >= z.rueck ? 'krit' : 'warn'}"><span>Rückzug spätestens</span><b class="num">${hm(z.rueck)}</b></div>`
+      : `<div class="zrow ${n >= z.rueck ? 'krit' : 'plan'}"><span>Ziel erreichen bis</span><b class="num">${hm(z.rueck)}</b></div>`;
+    mitte = `<div class="zeit">
+      <div class="ring" data-id="${t.id}">${ringSvg(t)}</div>
+      <div class="zinfo">
+        <div class="zrow"><span>Angeschlossen</span><b class="num">${hm(z.a)}</b></div>
+        ${kz('k1', '1/3-Kontrolle')}${kz('k2', '2/3-Kontrolle')}${rueckRow}
+      </div></div>`;
+  }
+  const step = (lbl, ts, plan) => `<div class="step ${ts ? 'done' : ''} ${!ts && plan ? 'plan' : ''}"><div class="bar"></div>${lbl}<span>${ts ? hm(ts) : plan ? hm(plan) : '–'}</span></div>`;
+  const verlauf = z ? `<div class="verlauf">${step('Anschluss', t.t.anschluss)}${step('Ziel', t.t.ziel)}${step('1/3', t.t.k1, z.k1)}${step('2/3', t.t.k2, z.k2)}${step('Rückzug', t.t.rueckzug)}${step('Ende', t.t.ende)}</div>` : '';
+
+  const B = (a, txt, cls = '') => `<button class="btn ${cls}" data-a="${a}" data-id="${t.id}">${txt}</button>`;
+  let akt = '';
+  if (st === 'bereit') akt = B('druckStart', 'Anfangsdruck', 'c') + B('bearbeiten', 'Bearbeiten') + B('anschluss', '▶ Angeschlossen – Zeit starten', 'primary full');
+  else if (st === 'einsatz') akt = B('druck', 'Druck erfassen', 'c') + B('ziel', 'Ziel erreicht') + B('rueckzug', 'Rückzug angetreten', 'full');
+  else if (st === 'ziel') akt = B('druck', 'Druck erfassen', 'c') + B('rueckzug', 'Rückzug angetreten') + B('draussen', 'Trupp ist draußen', 'full');
+  else if (st === 'rueck') akt = B('druck', 'Druck erfassen', 'c') + B('bearbeiten', 'Bearbeiten') + B('draussen', 'Trupp ist draußen', 'primary full');
+  else akt = `<div class="full" style="text-align:center;color:var(--text2);font-size:13px;padding:4px">Einsatzzeit ${mmss((t.t.ende - t.t.anschluss) / 1000)} min</div>` + B('bearbeiten', 'Einsatzweg / Bemerkung', 'full');
+
+  return `<article class="trupp ${FARBEN[t.farbe % FARBEN.length]} ${st === 'draussen' ? 'aus' : ''}" data-karte="${t.id}">
+    <button class="th" data-a="bearbeiten" data-id="${t.id}">
+      <div class="nr">${t.nr}</div>
+      <div style="min-width:0"><h3>${esc(funktionText(t))}</h3><small>${esc(t.funkruf || 'ohne Funkrufname')}</small></div>
+      <span class="pill p-${st}"><i></i>${STATUS[st]}</span>
+    </button>
+    <div class="auftrag">Auftrag: <b>${esc(t.auftrag || '–')}</b></div>
+    ${mitte}${tabelle}${hinweise.join('')}${verlauf}
+    <div class="aktionen">${akt}</div>
+  </article>`;
+}
+
+const R = 50, U = 2 * Math.PI * R;
+function ringSvg(t) {
+  const c = `var(--${FARBEN[t.farbe % FARBEN.length]})`;
+  const tick = f => { const a = f * 2 * Math.PI; return `<line x1="${58 + 42 * Math.cos(a)}" y1="${58 + 42 * Math.sin(a)}" x2="${58 + 58 * Math.cos(a)}" y2="${58 + 58 * Math.sin(a)}" stroke="#1b1f2a" stroke-width="3"/>`; };
+  return `<svg viewBox="0 0 116 116"><circle cx="58" cy="58" r="${R}" fill="none" stroke="#2c3243" stroke-width="10"/>
+    <circle class="arc" cx="58" cy="58" r="${R}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ${U}"/>${tick(1 / 3)}${tick(2 / 3)}</svg>
+    <div class="mid"><div><b class="num"></b><small></small></div></div>`;
+}
+
+/* ================= Sekundentakt ================= */
+let alarmSignatur = '';
+function signatur() { return E ? E.trupps.map(t => t.id + ':' + alarme(t).map(a => a.k).join(',')).join('|') + '|' + E.trupps.map(t => { const z = zeiten(t); return z ? +(now() >= z.k1) + +(now() >= z.k2) : ''; }).join('') : ''; }
+function tick() {
+  if (!E) return;
+  const d = new Date(now());
+  const u = $('#uhr'); if (u) u.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  // neue Alarme: Ton + Protokoll
+  let neu = false;
+  E.trupps.forEach(t => {
+    t.gemeldet = t.gemeldet || [];
+    alarme(t).forEach(a => {
+      if (!t.gemeldet.includes(a.k)) {
+        t.gemeldet.push(a.k); neu = true;
+        log({ k1: '1/3-Kontrolle fällig', k2: '2/3-Kontrolle fällig', rueck: 'Rückzug spätestens erreicht', zeit: 'Erwartete Einsatzzeit abgelaufen' }[a.k], t.id);
+        piep(a.lvl === 'rot' ? 5 : 3, a.lvl === 'rot');
+      }
+    });
+  });
+  if (neu) speichern();
+  if ($('#mayday').classList.contains('on')) maydayRender();
+  const sig = signatur();
+  if (sig !== alarmSignatur && !$('#dlg').classList.contains('on')) { render(); return; }
+  if (ansicht !== 'tafel') return;
+  // Ringe
+  document.querySelectorAll('.ring[data-id]').forEach(el => {
+    const t = truppById(el.dataset.id), z = zeiten(t); if (!z) return;
+    const ende = t.t.ende || now(), e = (ende - z.a) / 1000, f = Math.min(1, e * 1000 / z.D);
+    el.querySelector('.arc').setAttribute('stroke-dasharray', `${f * U} ${U}`);
+    el.querySelector('.arc').setAttribute('stroke', f >= 1 ? 'var(--rot)' : `var(--${FARBEN[t.farbe % FARBEN.length]})`);
+    el.querySelector('b').textContent = mmss(e);
+    const rest = s => mmss((s - now()) / 1000);
+    el.querySelector('small').textContent = t.t.ende ? 'beendet' : f >= 1 ? 'Zeit abgelaufen' :
+      now() < z.k1 ? '1/3 in ' + rest(z.k1) : now() < z.k2 ? '2/3 in ' + rest(z.k2) : 'Ende in ' + rest(z.end);
+  });
+  // Banner
+  const b = $('#banners'); if (!b) return;
+  const liste = [];
+  tafelTrupps().forEach(t => alarme(t).forEach(a => liste.push({ t, a })));
+  liste.sort((x, y) => (x.a.lvl === 'rot' ? 0 : 1) - (y.a.lvl === 'rot' ? 0 : 1));
+  let html = liste.slice(0, 1).map(({ t, a }) => `<div class="banner ${a.lvl}">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <div><b>${truppName(t)}:</b> ${a.txt}${liste.length > 1 ? ` <span style="opacity:.75">(+${liste.length - 1} weitere)</span>` : ''}</div>
+    <button class="btn" data-a="${a.akt}" data-id="${t.id}">${a.knopf}</button></div>`).join('');
+  if (!liste.length && E.trupps.some(t => t.t.anschluss && !t.t.ende && !t.sicherheit) && !sichTrupps().length)
+    html = `<div class="banner info"><div><b>Kein Sicherheitstrupp bereitgestellt.</b> Nach FwDV 7 muss beim Einsatz von Atemschutztrupps mindestens ein Sicherheitstrupp bereitstehen.</div><button class="btn" data-a="neu" data-sich="1">Sicherheitstrupp anmelden</button></div>`;
+  if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+}
+setInterval(tick, 1000);
+
+/* ================= Startseite ================= */
+function startseite() {
+  const ar = ARC.map((e, i) => `<div class="e"><span class="tag ${e.art === 'Übung' ? 'u' : ''}">${e.art}</span>
+    <div><b>${esc(e.stichwort || 'ohne Stichwort')} · ${esc(e.ort || '')}</b><small>${datum(e.beginn)} · ${hm(e.beginn)}–${hm(e.ende)} · ${e.trupps.length} Trupp${e.trupps.length === 1 ? '' : 's'}</small></div>
+    <button class="btn klein" data-a="pdfArchiv" data-i="${i}">PDF</button><button class="btn klein gefahr" data-a="archivLoeschen" data-i="${i}">Löschen</button></div>`).join('');
+  return `<header class="top"><div class="logo"><div class="mark">${ICON_FLAMME}</div><div><b>Atemschutzüberwachung</b><small>${esc(SET.wehr)} · nach FwDV 7</small></div></div>
+    <button class="btn" style="margin-left:auto" data-a="einstellungen">Einstellungen</button></header>
+  <div class="startseite">
+    <div class="karte">
+      <h2>Neue Überwachung</h2><p class="sub">Einsatz oder Übung anlegen. Alles bleibt nur auf diesem iPad gespeichert.</p>
+      <div class="seg" id="artSeg"><button class="on" data-a="art" data-v="Einsatz">Einsatz</button><button data-a="art" data-v="Übung">Übung</button></div>
+      <div class="reihe"><label class="f">Stichwort<input id="fStich" placeholder="z. B. B3 Wohnungsbrand"></label><label class="f">Einsatznummer<input id="fNr" placeholder="optional"></label></div>
+      <div class="reihe eins"><label class="f">Ort<input id="fOrt" placeholder="Straße, Hausnummer"></label></div>
+      <div class="reihe"><label class="f">Einsatzleiter<input id="fEL"></label><label class="f">Überwachung durch<input id="fUe" value="${esc(SET.ueberwacher)}"></label></div>
+      <div class="reihe eins"><label class="f">Funktion der überwachenden Person<input id="fFkt" value="${esc(SET.funktion)}" placeholder="z. B. Gruppenführer"></label></div>
+      <button class="btn primary" style="width:100%;min-height:58px;font-size:17px;margin-top:6px" data-a="einsatzStart">Überwachung starten</button>
+    </div>
+    <div class="karte"><h2>Abgeschlossene Überwachungen</h2><p class="sub">PDF erneut erstellen oder löschen.</p>
+      <div class="archiv">${ar || '<p style="color:var(--text3)">Noch keine.</p>'}</div></div>
+  </div>`;
+}
+
+/* ================= Protokoll ================= */
+function protokoll() {
+  const ev = [...E.log].sort((a, b) => b.ts - a.ts).map(l => { const t = l.tid && truppById(l.tid);
+    return `<tr><td class="t">${hm(l.ts)}</td><td>${t ? `<span class="dot ${FARBEN[t.farbe % FARBEN.length]}" style="background:var(--c)"></span><b>${truppName(t)}</b> ` : ''}${esc(l.text)}</td></tr>`; }).join('');
+  const nw = nachweis(E).map(n => `<tr><td>${esc(n.name)}</td><td>${n.trupp}</td><td class="t">${n.min} min</td></tr>`).join('');
+  return `<div class="prot">
+    <div class="tab"><h4>Ereignisse</h4><table><tr><th>Zeit</th><th>Ereignis</th></tr>${ev || '<tr><td colspan="2">Noch keine Ereignisse.</td></tr>'}</table></div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="tab"><h4>Atemschutznachweis</h4><table><tr><th>Name</th><th>Trupp</th><th>Zeit</th></tr>${nw || '<tr><td colspan="3">Noch keine Einsatzzeiten.</td></tr>'}</table></div>
+      <div class="tab"><h4>Einsatz</h4><table>
+        <tr><td>Art</td><td>${E.art}</td></tr><tr><td>Beginn</td><td>${datum(E.beginn)} ${hm(E.beginn)}</td></tr>
+        <tr><td>Stichwort</td><td>${esc(E.stichwort)}</td></tr><tr><td>Ort</td><td>${esc(E.ort)}</td></tr>
+        <tr><td>Einsatzleiter</td><td>${esc(E.leiter)}</td></tr><tr><td>Überwachung</td><td>${esc(E.ueberwacher)}</td></tr></table>
+        <div style="padding:12px 16px"><button class="btn" style="width:100%" data-a="einsatzBearbeiten">Einsatzdaten ändern</button></div></div>
+    </div></div>`;
+}
+function nachweis(e) {
+  const r = [];
+  e.trupps.forEach(t => { if (!t.t.anschluss) return; const bis = t.t.ende || (e.ende || now());
+    leute(t).forEach(p => r.push({ name: p.name, trupp: t.nr + '. Trupp', min: Math.round((bis - t.t.anschluss) / 60000), offen: !t.t.ende })); });
+  return r;
+}
+
+/* ================= PDF ================= */
+function seitenHtml(e) {
+  const tt = e.trupps.filter(t => !t.sicherheit || t.t.anschluss).sort((a, b) => a.nr - b.nr);
+  const gruppen = []; for (let i = 0; i < Math.max(1, tt.length); i += 3) gruppen.push(tt.slice(i, i + 3));
+  const kopfMeta = `<div class="kopf"><b>${esc(SET.wehr)}</b><span class="s">Atemschutzüberwachung nach FwDV 7</span><span class="t">ATEMSCHUTZÜBERWACHUNG</span></div>
+    <table class="meta"><tr>
+      <td style="width:15%"><small>Datum/Uhrzeit</small>${datum(e.beginn)} · ${hm(e.beginn)}${e.ende ? '–' + hm(e.ende) : ''}</td>
+      <td style="width:25%"><small>Ort</small>${esc(e.ort)}</td>
+      <td style="width:20%"><small>Einsatzleiter</small>${esc(e.leiter)}</td>
+      <td style="width:15%"><small>Einsatznummer</small>${esc(e.nummer)}</td>
+      <td style="width:12%"><small>Stichwort</small>${esc(e.stichwort)}</td>
+      <td><small>Art</small>${e.art === 'Einsatz' ? '☒' : '☐'} Einsatz &nbsp; ${e.art === 'Übung' ? '☒' : '☐'} Übung</td></tr></table>`;
+  const unterschrift = `<table class="fuss2"><tr><td class="lbl">Atemschutzüberwachung durchgeführt von</td><td style="width:32%">${esc(e.ueberwacher)}<small>Funktion: ${esc(e.funktion || '')}</small></td>
+    <td class="lbl">Dokumentation Atemschutznachweis</td><td><small>Name / Unterschrift</small></td></tr></table>`;
+  const seiten = gruppen.map((g, gi) => {
+    while (g.length < 3) g.push(null);
+    const cls = (t) => t ? 'c' + (t.farbe % 6) : '';
+    const zelle4 = (fn) => g.map(t => fn(t)).join('');
+    const p = (t, i, slot) => { const L = t ? leute(t) : []; return L[i] ? (L[i].d[slot] || '') : ''; };
+    const druckZeile = (lbl, sub, slot, zeitFn) => `<tr><td class="lbl">${lbl}<small>${sub}</small></td>${zelle4(t => [0, 1, 2].map(i => `<td class="v ${cls(t)}">${t ? p(t, i, slot) : ''}</td>`).join('') + `<td class="v ${cls(t)}">${t ? zeitFn(t) : ''}</td>`)}</tr>`;
+    const zeitZeile = (lbl, sub, fn) => `<tr><td class="lbl">${lbl}<small>${sub}</small></td>${zelle4(t => `<td class="${cls(t)}" colspan="3"></td><td class="v ${cls(t)}">${t ? fn(t) : ''}</td>`)}</tr>`;
+    const textZeile = (lbl, fn, hoch) => `<tr><td class="lbl ${hoch ? 'hoch' : ''}">${lbl}</td>${zelle4(t => `<td class="${cls(t)}" colspan="4">${t ? fn(t) : ''}</td>`)}</tr>`;
+    const z = t => zeiten(t) || {};
+    return `<div class="seite">${kopfMeta}
+      <table class="haupt" style="margin-top:6px">
+        <tr><th class="lbl"></th>${zelle4(t => `<th class="kt ${cls(t)}" colspan="4">${t ? t.nr + '. Trupp' : ''}</th>`)}</tr>
+        ${textZeile('Funkrufname/Funktion', t => [t.funkruf, funktionText(t)].filter(Boolean).map(esc).join(' · '))}
+        ${textZeile('Namen', t => leute(t).map(x => x.rolle + ' ' + esc(x.name)).join(' · '))}
+        <tr><td class="lbl"></td>${zelle4(t => ['TF', 'TM1', 'TM2', 'Uhrzeit'].map(h => `<th class="${cls(t)}">${h}</th>`).join(''))}</tr>
+        ${druckZeile('Anfangsdruck', 'bar · Uhrzeit Anschluss', 'start', t => hm(t.t.anschluss))}
+        ${zeitZeile('Einsatzziel', 'erreicht', t => hm(t.t.ziel))}
+        ${zeitZeile('Rückzug spätestens', 'Uhrzeit', t => t.t.ziel ? hm(z(t).rueck) : '')}
+        ${druckZeile('1. Kontrolle', 'nach 1/3 der Zeit', 'k1', t => hm(t.t.k1))}
+        ${druckZeile('2. Kontrolle', 'nach 2/3 der Zeit', 'k2', t => hm(t.t.k2))}
+        ${zeitZeile('Rückzug', 'angetreten', t => hm(t.t.rueckzug))}
+        ${druckZeile('Einsatzende', 'Enddruck', 'ende', t => hm(t.t.ende))}
+        ${textZeile('Einsatzziel', t => esc(t.auftrag), true)}
+        ${textZeile('Einsatzweg/ Einsatzverlauf', t => esc(t.einsatzweg), true)}
+        ${textZeile('Bemerkung/ Besonderheit', t => esc(t.bemerkung), true)}
+      </table>${unterschrift}
+      <div style="margin-top:4px;color:#888;font-size:8px">Seite ${gi + 1} · erstellt ${datum(Date.now())} ${hm(Date.now())} mit der AS-Tafel</div></div>`;
+  });
+  // Protokollseite
+  const nw = nachweis(e);
+  const ev = [...e.log].sort((a, b) => a.ts - b.ts);
+  const halbe = Math.ceil(ev.length / 2);
+  const evTab = arr => `<table class="proto"><tr><th style="width:44px">Zeit</th><th>Ereignis</th></tr>${arr.map(l => { const t = l.tid && e.trupps.find(x => x.id === l.tid); return `<tr><td>${hm(l.ts)}</td><td>${t ? '<b>' + t.nr + '. Trupp</b> ' : ''}${esc(l.text)}</td></tr>`; }).join('')}</table>`;
+  seiten.push(`<div class="seite">${kopfMeta}
+    <h5>Atemschutznachweis (Name, Datum, Einsatzort, Geräteart, Einsatzzeit)</h5>
+    <table class="proto"><tr><th>Name</th><th>Trupp</th><th>Datum</th><th>Einsatzort</th><th>Gerät</th><th>Einsatzzeit</th></tr>
+      ${nw.map(n => `<tr><td>${esc(n.name)}</td><td>${n.trupp}</td><td>${datum(e.beginn)}</td><td>${esc(e.ort)}</td><td>Pressluftatmer ${SET.nenn} bar</td><td>${n.min} min${n.offen ? ' (offen)' : ''}</td></tr>`).join('') || '<tr><td colspan="6">keine</td></tr>'}</table>
+    ${e.trupps.filter(t => t.sicherheit && !t.t.anschluss).map(t => `<p style="margin:6px 0 0">Sicherheitstrupp bereitgestellt, nicht eingesetzt: ${leute(t).map(x => x.rolle + ' ' + esc(x.name)).join(' · ')}</p>`).join('')}
+    <h5>Ereignisprotokoll</h5>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${evTab(ev.slice(0, Math.min(halbe, 26)))}${evTab(ev.slice(Math.min(halbe, 26), 52))}</div>
+    ${ev.length > 52 ? '<p>… weitere ' + (ev.length - 52) + ' Einträge in der App.</p>' : ''}</div>`);
+  return seiten.join('');
+}
+let pdfEinsatz = null;
+function pdfZeigen(e) {
+  pdfEinsatz = e;
+  const p = $('#pdf');
+  p.innerHTML = `<div class="pdfkopf"><button class="btn" data-a="pdfZu">‹ Zurück</button>
+    <p>Tippe auf „PDF erstellen“. Im Druckdialog oben auf <b>Teilen</b> tippen und „In Dateien sichern“ oder Mail wählen.</p>
+    <button class="btn primary" data-a="drucken">PDF erstellen</button></div><div class="pdfseiten">${seitenHtml(e)}</div>`;
+  p.classList.add('on');
+}
+
+/* ================= Dialoge ================= */
+function dlg(html, breit) { const d = $('#dlg'); d.innerHTML = `<div class="sheet ${breit ? 'breit' : ''}">${html}</div>`; d.classList.add('on'); }
+function dlgZu() { $('#dlg').classList.remove('on'); $('#dlg').innerHTML = ''; render(); }
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') dlgZu(); });
+
+// ---- Trupp anmelden / bearbeiten
+let form = null;
+function truppDialog(t, sich) {
+  const neu = !t;
+  const nr = neu ? (E.trupps.reduce((m, x) => Math.max(m, x.nr), 0) + 1) : t.nr;
+  form = neu ? { id: uid(), nr, farbe: E.trupps.filter(x => !x.sicherheit).length % 3, funkruf: '', funktion: sich ? 'Sicherheitstrupp' : (FUNKTIONEN[Math.min(E.trupps.filter(x => !x.sicherheit).length, 2)]), auftrag: sich ? 'Bereitstellung' : '', sicherheit: !!sich, kurzpruefung: false,
+    leute: [{ rolle: 'TF', name: '', d: {} }, { rolle: 'TM1', name: '', d: {} }, { rolle: 'TM2', name: '', d: {} }], t: {}, einsatzweg: '', bemerkung: '' }
+    : JSON.parse(JSON.stringify(t));
+  if (neu && sich) form.farbe = 3;
+  form._neu = neu;
+  truppFormRender();
+}
+function truppFormRender() {
+  const neu = form._neu, t = form;
+  const namen = personal().map(p => `<option value="${esc(p.name)}">`).join('');
+  dlg(`<h3>${neu ? truppName(t) + ' anmelden' : truppName(t) + ' bearbeiten'}</h3><p class="sub">Namen, Anfangsdrücke und Auftrag. TM2 kann leer bleiben.</p>
+    <div class="seg">${FUNKTIONEN.map(f => `<button class="${form.funktion === f ? 'on' : ''}" data-a="fFunktion" data-v="${f}">${f.replace('trupp', '-T.').replace('Sonstiger -T.', 'Sonstiger')}</button>`).join('')}</div>
+    <div class="reihe"><label class="f">Funkrufname<input id="tFunk" value="${esc(form.funkruf)}" placeholder="z. B. Florian Rohrbach 1/44-1"></label>
+      <label class="f">Auftrag / Einsatzziel<input id="tAuf" value="${esc(form.auftrag)}" placeholder="z. B. Menschenrettung 1. OG"></label></div>
+    <div class="pers" style="margin:4px 0 6px"><span></span><label class="f">Name</label><label class="f">Anfangsdruck</label></div>
+    ${form.leute.map((p, i) => `<div class="pers"><span class="r">${p.rolle}</span><input list="namenliste" id="pN${i}" value="${esc(p.name)}" placeholder="${i === 2 ? 'optional' : 'Name'}" autocomplete="off"><input id="pD${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(p.d.start || '')}" placeholder="bar"></div>`).join('')}
+    <datalist id="namenliste">${namen}</datalist>
+    <button class="check ${form.kurzpruefung ? 'on' : ''}" data-a="fKurz"><i>${form.kurzpruefung ? '✓' : ''}</i><div>Einsatzkurzprüfung durchgeführt<small>Hochdruck-, Dichtprüfung und Warnsignal geprüft</small></div></button>
+    <button class="check ${form.sicherheit ? 'on' : ''}" data-a="fSich"><i>${form.sicherheit ? '✓' : ''}</i><div>Ist Sicherheitstrupp<small>Steht in der Fußleiste bereit, bis er eingesetzt wird</small></div></button>
+    ${neu ? '' : `<div class="reihe eins" style="margin-top:12px"><label class="f">Einsatzweg / Einsatzverlauf<textarea id="tWeg" rows="2">${esc(form.einsatzweg)}</textarea></label>
+      <label class="f">Bemerkung / Besonderheit<textarea id="tBem" rows="2">${esc(form.bemerkung)}</textarea></label></div>`}
+    <div class="fehler" id="fFehler"></div>
+    <div class="knopf-reihe">${neu ? '' : '<button class="btn gefahr links" data-a="truppLoeschen">Trupp löschen</button>'}<button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn primary" data-a="truppSpeichern">${neu ? 'Anmelden' : 'Speichern'}</button></div>`);
+}
+function formLesen() {
+  form.funkruf = $('#tFunk').value.trim(); form.auftrag = $('#tAuf').value.trim();
+  form.leute.forEach((p, i) => { p.name = $('#pN' + i).value.trim(); const v = $('#pD' + i).value.replace(/\D/g, ''); if (v) p.d.start = +v; else delete p.d.start; });
+  if ($('#tWeg')) { form.einsatzweg = $('#tWeg').value.trim(); form.bemerkung = $('#tBem').value.trim(); }
+}
+
+// ---- Druck erfassen
+let DR = null;
+function druckDialog(t, slot, danach) {
+  if (!slot) slot = !t.t.anschluss ? 'start' : !t.t.k1 ? 'k1' : !t.t.k2 ? 'k2' : 'ende';
+  DR = { id: t.id, slot, danach, idx: 0, vals: {} };
+  ladeWerte(); druckRender();
+}
+function ladeWerte() { const t = truppById(DR.id); DR.vals = {}; leute(t).forEach((p, i) => { if (p.d[DR.slot]) DR.vals[i] = String(p.d[DR.slot]); }); DR.idx = 0; DR.frisch = true; }
+function druckRender() {
+  const t = truppById(DR.id), L = leute(t);
+  const slots = t.t.anschluss ? ['start', 'k1', 'k2', 'ende'] : ['start'];
+  dlg(`<h3>${truppName(t)} · ${SLOT[DR.slot]}</h3><p class="sub">${DR.slot === 'start' ? 'Anfangsdrücke vor dem Anschließen.' : 'Drücke laut Funkmeldung eintragen. Die Uhrzeit wird beim Speichern gesetzt.'}</p>
+    ${slots.length > 1 ? `<div class="seg">${slots.map(s => `<button class="${s === DR.slot ? 'on' : ''}" data-a="dSlot" data-v="${s}">${SLOT[s]}</button>`).join('')}</div>` : ''}
+    <div class="pr">${L.map((p, i) => { const v = DR.vals[i] || ''; const wenig = DR.slot === 'start' ? (v && +v < SET.nenn * .9) : (v && +v <= 60);
+      return `<button class="${i === DR.idx ? 'act' : ''} ${wenig ? 'wenig' : ''}" data-a="dIdx" data-i="${i}">${p.rolle} · ${esc(p.name.split(' ').slice(-1)[0])}<b class="num">${v || '–'}</b></button>`; }).join('')}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="dKey" data-v="${n}">${n}</button>`).join('')}
+      <button data-a="dKey" data-v="del" style="font-size:16px">⌫</button><button data-a="dKey" data-v="0">0</button>
+      <button data-a="dKey" data-v="next" style="font-size:16px">Weiter ›</button></div>
+    <div class="fehler" id="dFehler"></div>
+    <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn blau" data-a="dSave">${DR.danach === 'ende' ? 'Speichern · Trupp draußen' : 'Speichern'}</button></div>`);
+}
+
+// ---- Mayday
+let MD = null;
+function maydayRender() {
+  const aktiv = E.trupps.filter(t => t.t.anschluss && !t.t.ende);
+  if (MD.tid === undefined) MD.tid = aktiv.length === 1 ? aktiv[0].id : null;
+  const t = MD.tid && truppById(MD.tid), z = t && zeiten(t);
+  const letzte = t ? leute(t).map(p => `${p.rolle} ${esc(p.name)}: ${p.d.ende || p.d.k2 || p.d.k1 || p.d.start || '?'} bar`).join(' · ') : '';
+  const sich = sichTrupps();
+  $('#mayday').innerHTML = `<h1>MAYDAY</h1>
+    <div style="text-align:center;font-size:18px">Ausgelöst ${hm(MD.ts)} · Welcher Trupp ist betroffen?</div>
+    <div class="chips">${aktiv.map(x => `<button class="${x.id === MD.tid ? 'on' : ''}" data-a="mdTrupp" data-id="${x.id}">${truppName(x)} · ${esc(x.funkruf || x.funktion)}</button>`).join('') || '<span>Kein Trupp im Einsatz.</span>'}</div>
+    ${t ? `<div class="info">
+      <div><small>Trupp</small><b>${truppName(t)} ${esc(t.funktion)}</b></div>
+      <div><small>Im Einsatz seit</small><b class="num">${mmss((now() - z.a) / 1000)}</b></div>
+      <div><small>Status</small><b>${STATUS[status(t)]}</b></div>
+      <div><small>Funkrufname</small><b>${esc(t.funkruf || '–')}</b></div>
+      <div class="w"><small>Letzte Drücke</small><b>${letzte}</b></div>
+      <div class="w"><small>Auftrag / Einsatzweg</small><b>${esc(t.auftrag || '–')}${t.einsatzweg ? ' · ' + esc(t.einsatzweg) : ''}</b></div></div>` : ''}
+    <div class="row">
+      ${sich.length ? `<button class="btn primary" data-a="mdSich" data-id="${sich[0].id}">Sicherheitstrupp eingesetzt</button>` : '<span style="align-self:center">Kein Sicherheitstrupp bereit!</span>'}
+      <button class="btn" style="background:rgba(255,255,255,.15);border:0;color:#fff" data-a="mdEnde">Mayday beendet</button></div>`;
+}
+
+/* ================= Aktionen ================= */
+const ACT = {
+  ansicht: d => { ansicht = d.v; render(); },
+  menue: () => dlg(`<h3>Menü</h3><p class="sub">${E.art} seit ${hm(E.beginn)} Uhr</p>
+    <div style="display:grid;gap:10px"><button class="btn" data-a="einsatzBearbeiten">Einsatzdaten ändern</button>
+    <button class="btn" data-a="einstellungen">Einstellungen</button>
+    <button class="btn gefahr" data-a="einsatzEnde">${E.art} beenden und archivieren</button>
+    <button class="btn" data-a="dlgZu">Schließen</button></div>`),
+  dlgZu: () => dlgZu(),
+  undo: () => { if (undoStand) { E = JSON.parse(undoStand); undoStand = null; speichern(); $('#toast').innerHTML = ''; render(); } },
+
+  // Start
+  art: (d, b) => { document.querySelectorAll('#artSeg button').forEach(x => x.classList.toggle('on', x === b)); },
+  einsatzStart: () => {
+    const art = $('#artSeg .on').dataset.v;
+    SET.ueberwacher = $('#fUe').value.trim(); SET.funktion = $('#fFkt').value.trim();
+    E = { id: uid(), art, stichwort: $('#fStich').value.trim(), nummer: $('#fNr').value.trim(), ort: $('#fOrt').value.trim(), leiter: $('#fEL').value.trim(),
+      ueberwacher: SET.ueberwacher, funktion: SET.funktion, beginn: now(), ende: null, trupps: [], log: [] };
+    log(art + ' angelegt'); speichern(); ansicht = 'tafel'; wachHalten(); render();
+  },
+  einsatzBearbeiten: () => dlg(`<h3>Einsatzdaten</h3><p class="sub">Erscheinen im Kopf des PDFs.</p>
+    <div class="seg" id="artSeg2">${['Einsatz', 'Übung'].map(a => `<button class="${E.art === a ? 'on' : ''}" data-a="art2" data-v="${a}">${a}</button>`).join('')}</div>
+    <div class="reihe"><label class="f">Stichwort<input id="eS" value="${esc(E.stichwort)}"></label><label class="f">Einsatznummer<input id="eN" value="${esc(E.nummer)}"></label></div>
+    <div class="reihe eins"><label class="f">Ort<input id="eO" value="${esc(E.ort)}"></label></div>
+    <div class="reihe"><label class="f">Einsatzleiter<input id="eL" value="${esc(E.leiter)}"></label><label class="f">Überwachung durch<input id="eU" value="${esc(E.ueberwacher)}"></label></div>
+    <div class="reihe eins"><label class="f">Funktion<input id="eF" value="${esc(E.funktion)}"></label></div>
+    <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn primary" data-a="einsatzSpeichern">Speichern</button></div>`),
+  art2: (d, b) => document.querySelectorAll('#artSeg2 button').forEach(x => x.classList.toggle('on', x === b)),
+  einsatzSpeichern: () => { Object.assign(E, { art: $('#artSeg2 .on').dataset.v, stichwort: $('#eS').value.trim(), nummer: $('#eN').value.trim(), ort: $('#eO').value.trim(), leiter: $('#eL').value.trim(), ueberwacher: $('#eU').value.trim(), funktion: $('#eF').value.trim() }); speichern(); dlgZu(); },
+  einsatzEnde: () => {
+    const offen = E.trupps.filter(t => t.t.anschluss && !t.t.ende);
+    dlg(`<h3>${E.art} beenden?</h3><p class="sub">${offen.length ? `<b style="color:var(--rot)">Achtung: ${offen.map(truppName).join(', ')} ${offen.length > 1 ? 'sind' : 'ist'} noch nicht als draußen gemeldet.</b><br>` : ''}Die Überwachung wird archiviert. Danach öffnet sich das PDF.</p>
+      <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn gefahr" data-a="einsatzEndeJa">Beenden</button></div>`);
+  },
+  einsatzEndeJa: () => { E.ende = now(); log(E.art + ' beendet'); const e = E; ARC.unshift(e); E = null; speichern(); dlgZu(); pdfZeigen(e); },
+  einstellungen: () => dlg(`<h3>Einstellungen</h3><p class="sub">Gelten für alle Überwachungen auf diesem iPad.</p>
+    <div class="reihe"><label class="f">Name der Wehr<input id="sW" value="${esc(SET.wehr)}"></label><label class="f">Standard-Einsatzzeit (Minuten)<input id="sD" inputmode="numeric" value="${SET.dauer}"></label></div>
+    <label class="f" style="margin-bottom:6px">Nenn-Fülldruck der Geräte</label>
+    <div class="seg" id="nennSeg">${[200, 300].map(n => `<button class="${SET.nenn === n ? 'on' : ''}" data-a="nenn" data-v="${n}">${n} bar</button>`).join('')}</div>
+    <button class="check ${SET.ton ? 'on' : ''}" data-a="tonUm" id="tonBtn"><i>${SET.ton ? '✓' : ''}</i><div>Warnton bei fälligen Kontrollen</div></button>
+    <label class="f" style="margin-top:14px">Personalliste mit Tauglichkeiten<textarea id="sP" rows="7" placeholder="Name; G26.3 gültig bis; Belastungsübung bis; Unterweisung bis&#10;Max Muster; 31.03.2027; 15.06.2027; 31.12.2026">${esc(SET.personal)}</textarea></label>
+    <p class="sub" style="margin-top:6px">Eine Person pro Zeile, Felder mit Semikolon getrennt. Aus Excel kopierte Spalten (Tabulator) gehen auch. Die Namen werden beim Anmelden vorgeschlagen und geprüft.</p>
+    <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn primary" data-a="setSpeichern">Speichern</button></div>`, true),
+  nenn: (d, b) => document.querySelectorAll('#nennSeg button').forEach(x => x.classList.toggle('on', x === b)),
+  tonUm: (d, b) => { b.classList.toggle('on'); b.querySelector('i').textContent = b.classList.contains('on') ? '✓' : ''; },
+  setSpeichern: () => { SET.wehr = $('#sW').value.trim() || 'Feuerwehr'; SET.dauer = Math.max(5, +$('#sD').value || 30); SET.nenn = +$('#nennSeg .on').dataset.v; SET.ton = $('#tonBtn').classList.contains('on'); SET.personal = $('#sP').value; speichern(); dlgZu(); },
+  pdfArchiv: d => pdfZeigen(ARC[+d.i]),
+  archivLoeschen: d => dlg(`<h3>Überwachung löschen?</h3><p class="sub">${esc(ARC[+d.i].stichwort)} vom ${datum(ARC[+d.i].beginn)} wird endgültig von diesem iPad gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn gefahr" data-a="archivLoeschenJa" data-i="${d.i}">Endgültig löschen</button></div>`),
+  archivLoeschenJa: d => { ARC.splice(+d.i, 1); speichern(); dlgZu(); },
+
+  // Trupp
+  neu: d => truppDialog(null, d.sich === '1'),
+  bearbeiten: d => truppDialog(truppById(d.id)),
+  fFunktion: (d, b) => { formLesen(); form.funktion = d.v; if (d.v === 'Sicherheitstrupp') form.sicherheit = true; truppFormRender(); },
+  fKurz: () => { formLesen(); form.kurzpruefung = !form.kurzpruefung; truppFormRender(); },
+  fSich: () => { formLesen(); form.sicherheit = !form.sicherheit; truppFormRender(); },
+  truppSpeichern: () => {
+    formLesen();
+    const L = form.leute.filter(p => p.name);
+    const f = $('#fFehler');
+    if (L.length < 2) return f.textContent = 'Ein Trupp besteht aus mindestens zwei Personen (TF und TM1).';
+    if (!form.leute[0].name) return f.textContent = 'Bitte einen Truppführer eintragen.';
+    const hoch = L.find(p => p.d.start > SET.nenn + 30); if (hoch) return f.textContent = `Anfangsdruck ${hoch.d.start} bar ist zu hoch. Bitte prüfen.`;
+    const alt = truppById(form.id);
+    merken();
+    delete form._neu;
+    if (alt) Object.assign(alt, form); else { E.trupps.push(form); log(`angemeldet: ${L.map(p => p.name).join(', ')}${form.sicherheit ? ' (Sicherheitstrupp)' : ''}`, form.id); }
+    speichern(); dlgZu(); if (!alt) toast(truppName(form) + ' angemeldet', true);
+  },
+  truppLoeschen: () => dlg(`<h3>${truppName(form)} löschen?</h3><p class="sub">Der Trupp und seine Daten verschwinden aus dieser Überwachung. Direkt danach kannst du es noch rückgängig machen.</p>
+    <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn gefahr" data-a="truppLoeschenJa">Löschen</button></div>`),
+  truppLoeschenJa: () => { merken(); E.trupps = E.trupps.filter(t => t.id !== form.id); speichern(); dlgZu(); toast('Trupp gelöscht', true); },
+
+  druckStart: d => druckDialog(truppById(d.id), 'start'),
+  druck: d => druckDialog(truppById(d.id)),
+  draussen: d => druckDialog(truppById(d.id), 'ende', 'ende'),
+  anschluss: d => {
+    const t = truppById(d.id);
+    if (leute(t).some(p => !p.d.start)) { druckDialog(t, 'start', 'anschluss'); return; }
+    merken(); t.t.anschluss = now(); t.dauer = dauerSek(t);
+    log(`angeschlossen · ${leute(t).map(p => p.d.start).join('/')} bar · erwartete Zeit ${Math.round(t.dauer / 60)} min`, t.id);
+    speichern(); wachHalten(); render(); toast(truppName(t) + ': Zeit läuft', true);
+  },
+  ziel: d => { const t = truppById(d.id); merken(); t.t.ziel = now(); log('Einsatzziel erreicht', t.id); speichern(); render(); toast(truppName(t) + ': Ziel erreicht', true); },
+  rueckzug: d => { const t = truppById(d.id); merken(); t.t.rueckzug = now(); log('Rückzug angetreten', t.id); speichern(); render(); toast(truppName(t) + ': Rückzug', true); },
+
+  dSlot: d => { DR.slot = d.v; ladeWerte(); druckRender(); },
+  dIdx: d => { DR.idx = +d.i; DR.frisch = true; druckRender(); },
+  dKey: d => {
+    const t = truppById(DR.id), n = leute(t).length;
+    if (d.v === 'next') { DR.idx = (DR.idx + 1) % n; DR.frisch = true; }
+    else if (d.v === 'del') { DR.vals[DR.idx] = (DR.vals[DR.idx] || '').slice(0, -1); DR.frisch = false; }
+    else {
+      let v = DR.frisch ? '' : (DR.vals[DR.idx] || ''); DR.frisch = false;
+      if (v.length >= 3) v = ''; v += d.v; DR.vals[DR.idx] = v.replace(/^0+(?=\d)/, '');
+      if (v.length === 3 && DR.idx < n - 1) { DR.idx++; DR.frisch = true; }
+    }
+    druckRender();
+  },
+  dSave: () => {
+    const t = truppById(DR.id), L = leute(t);
+    const fehl = L.findIndex((p, i) => !DR.vals[i]);
+    if (fehl >= 0) { DR.idx = fehl; DR.frisch = true; druckRender(); $('#dFehler').textContent = 'Bitte für alle Personen einen Druck eintragen.'; return; }
+    const zuHoch = L.findIndex((p, i) => +DR.vals[i] > SET.nenn + 30);
+    if (zuHoch >= 0) { DR.idx = zuHoch; druckRender(); $('#dFehler').textContent = 'Wert zu hoch. Bitte prüfen.'; return; }
+    merken();
+    L.forEach((p, i) => p.d[DR.slot] = +DR.vals[i]);
+    const werte = L.map((p, i) => DR.vals[i]).join('/');
+    if (DR.slot !== 'start') t.t[DR.slot] = now();
+    if (DR.slot === 'ende') { if (!t.t.rueckzug) t.t.rueckzug = t.t.ende; log(`draußen · Enddruck ${werte} bar`, t.id); }
+    else log(`${SLOT[DR.slot]} · ${werte} bar`, t.id);
+    if (DR.slot === 'start' && DR.danach === 'anschluss') { speichern(); $('#dlg').classList.remove('on'); ACT.anschluss({ id: t.id }); return; }
+    speichern(); dlgZu(); toast(`${truppName(t)}: ${SLOT[DR.slot]} gespeichert`, true);
+  },
+
+  // Mayday
+  mayday: () => { MD = { ts: now() }; piep(6, true); maydayRender(); $('#mayday').classList.add('on'); },
+  mdTrupp: d => { MD.tid = d.id; maydayRender(); },
+  mdSich: d => { const s = truppById(d.id); merken(); if (!MD.geloggt) { log('MAYDAY', MD.tid); MD.geloggt = true; }
+    s.t.anschluss = now(); s.dauer = dauerSek(s); log('Sicherheitstrupp eingesetzt' + (MD.tid ? ' für ' + truppName(truppById(MD.tid)) : ''), s.id); speichern(); maydayRender(); },
+  mdEnde: () => { if (!MD.geloggt) log('MAYDAY', MD.tid); log('Mayday beendet', MD.tid); speichern(); $('#mayday').classList.remove('on'); render(); },
+
+  // PDF
+  pdf: () => pdfZeigen(E),
+  pdfZu: () => $('#pdf').classList.remove('on'),
+  drucken: () => { $('#druck').innerHTML = seitenHtml(pdfEinsatz); const alt = document.title; const e = pdfEinsatz;
+    document.title = `Atemschutzueberwachung_${new Date(e.beginn).toISOString().slice(0, 10)}_${(e.stichwort || e.art).replace(/[^\wäöüÄÖÜß-]+/g, '_')}`;
+    setTimeout(() => { window.print(); document.title = alt; }, 50); },
+};
+document.addEventListener('click', e => {
+  tonFreischalten();
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const f = ACT[b.dataset.a]; if (f) f(b.dataset, b);
+});
+
+/* ================= Start ================= */
+render();
+wachHalten();
+if (location.hash === '#druckvorschau') $('#druck').innerHTML = seitenHtml(E || ARC[0]);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
