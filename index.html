@@ -305,14 +305,16 @@ function log(text, tid) { E.log.unshift({ ts: now(), text, tid: tid || null }); 
 function parseDatum(s) { const m = String(s || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/); if (!m) return null; let y = +m[3]; if (y < 100) y += 2000; return new Date(y, m[2] - 1, m[1], 23, 59).getTime(); }
 function personal() {
   return SET.personal.split('\n').map(z => z.split(/[;\t]/).map(x => x.trim())).filter(z => z[0])
-    .map(z => ({ name: z[0], g26: parseDatum(z[1]), bel: parseDatum(z[2]), unt: parseDatum(z[3]) }));
+    .map(z => ({ name: z[0], g26: parseDatum(z[1]), bel: parseDatum(z[2]), unt: parseDatum(z[3]), ein: parseDatum(z[4]), mitEin: z.length > 4 }));
 }
 function taugl(name) {
   if (!name || !SET.personal.trim()) return null;
   const p = personal().find(x => x.name.toLowerCase() === name.trim().toLowerCase());
   if (!p) return { lvl: 'unbek', txt: 'Nicht in der Personalliste' };
   const n = Date.now(), bald = 30 * 864e5, probleme = [], warn = [];
-  [['G 26.3', p.g26], ['Belastungsübung', p.bel], ['Unterweisung', p.unt]].forEach(([l, d]) => {
+  const fristen = [['G 26.3', p.g26], ['Belastungsübung', p.bel], ['Unterweisung', p.unt]];
+  if (p.mitEin) fristen.push(['Einsatzübung', p.ein]);
+  fristen.forEach(([l, d]) => {
     if (!d) probleme.push(l + ' fehlt'); else if (d < n) probleme.push(l + ' abgelaufen'); else if (d - n < bald) warn.push(l + ' läuft am ' + datum(d) + ' ab');
   });
   if (probleme.length) return { lvl: 'bad', txt: probleme.join(', ') };
@@ -781,7 +783,7 @@ const ACT = {
     <label class="f" style="margin-bottom:6px">Nenn-Fülldruck der Geräte</label>
     <div class="seg" id="nennSeg">${[200, 300].map(n => `<button class="${SET.nenn === n ? 'on' : ''}" data-a="nenn" data-v="${n}">${n} bar</button>`).join('')}</div>
     <button class="check ${SET.ton ? 'on' : ''}" data-a="tonUm" id="tonBtn"><i>${SET.ton ? '✓' : ''}</i><div>Warnton bei fälligen Kontrollen</div></button>
-    <label class="f" style="margin-top:14px">Personalliste mit Tauglichkeiten<textarea id="sP" rows="7" placeholder="Name; G26.3 gültig bis; Belastungsübung bis; Unterweisung bis&#10;Max Muster; 31.03.2027; 15.06.2027; 31.12.2026">${esc(SET.personal)}</textarea></label>
+    <label class="f" style="margin-top:14px">Personalliste mit Tauglichkeiten<textarea id="sP" rows="7" placeholder="Name; G26.3 gültig bis; Belastungsübung bis; Unterweisung bis; Einsatzübung bis&#10;Max Muster; 31.03.2027; 15.06.2027; 31.12.2026; 30.09.2027">${esc(SET.personal)}</textarea></label>
     <p class="sub" style="margin-top:6px">Eine Person pro Zeile, Felder mit Semikolon getrennt. Aus Excel kopierte Spalten (Tabulator) gehen auch. Die Namen werden beim Anmelden vorgeschlagen und geprüft.</p>
     <div class="knopf-reihe"><button class="btn" data-a="dlgZu">Abbrechen</button><button class="btn primary" data-a="setSpeichern">Speichern</button></div>`, true),
   nenn: (d, b) => document.querySelectorAll('#nennSeg button').forEach(x => x.classList.toggle('on', x === b)),

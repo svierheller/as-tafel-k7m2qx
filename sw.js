@@ -1,5 +1,5 @@
 // Offline-Speicher der AS-Tafel. Bei jeder Änderung an der App VERSION erhöhen.
-const VERSION = 'as-tafel-1';
+const VERSION = 'as-tafel-2';
 const DATEIEN = ['./', './index.html', './manifest.json', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
